@@ -14,7 +14,7 @@ cml-core = { git = "https://github.com/oskin1/cardano-multiplatform-lib.git", re
 cml-crypto = { git = "https://github.com/oskin1/cardano-multiplatform-lib.git", rev = "92fa3944388c51880a77209feda35e16e0289247" }
 cml-multi-era = { git = "https://github.com/oskin1/cardano-multiplatform-lib.git", rev = "92fa3944388c51880a77209feda35e16e0289247" }
 serde = { version = "1.0.147", features = ["derive"] }
-serde_with = "3.9.0"
+serde_with = "3.21.0"
 hex = "0.4.3"
 cbor_event = "2.4.0"
 derive_more = { version = "1.0.0", features = ["full"] }
