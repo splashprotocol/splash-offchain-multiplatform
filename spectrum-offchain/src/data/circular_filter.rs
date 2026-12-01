@@ -82,4 +82,56 @@ mod tests {
         assert!(!f.contains(&1));
         assert!(f.contains(&2));
     }
+
+    #[test]
+    fn add_returns_the_evicted_front_element_when_full() {
+        let mut f = CircularFilter::<2, u32>::new();
+        assert_eq!(f.add(1), None);
+        assert_eq!(f.add(2), None);
+        // An element that is already in the filter changes nothing.
+        assert_eq!(f.add(1), None);
+        assert_eq!(f.add(3), Some(1));
+        assert!(!f.contains(&1));
+        assert_eq!(f.back(), Some(&3));
+        assert_eq!(f.add(4), Some(2));
+        assert!(f.contains(&3));
+        assert!(f.contains(&4));
+    }
+
+    #[test]
+    fn one_then_pop_back_empties_the_filter() {
+        let mut f = CircularFilter::<3, u32>::one(7);
+        assert!(f.contains(&7));
+        assert_eq!(f.back(), Some(&7));
+        assert_eq!(f.pop_back(), Some(7));
+        assert!(!f.contains(&7));
+        assert_eq!(f.pop_back(), None);
+        assert_eq!(f.back(), None);
+    }
+
+    #[test]
+    fn removed_element_keeps_its_buffer_slot_until_evicted() {
+        let mut f = CircularFilter::<2, u32>::new();
+        f.add(1);
+        f.add(2);
+        assert!(f.remove(&1));
+        assert!(!f.remove(&1));
+        assert!(!f.contains(&1));
+        // `remove` touches the filter only, so 1 is still the front of the buffer.
+        assert_eq!(f.add(3), Some(1));
+        assert!(f.contains(&2));
+        assert!(f.contains(&3));
+    }
+
+    #[test]
+    fn clone_is_independent_of_the_original() {
+        let mut a = CircularFilter::<2, u32>::new();
+        a.add(1);
+        let mut b = a.clone();
+        b.add(2);
+        assert_eq!(b.add(3), Some(1));
+        assert!(a.contains(&1));
+        assert!(!a.contains(&2));
+        assert_eq!(a.back(), Some(&1));
+    }
 }
