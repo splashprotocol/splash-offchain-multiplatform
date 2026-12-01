@@ -1,17 +1,17 @@
-use circular_buffer::CircularBuffer;
+use circular_buffer::FixedCircularBuffer;
 use std::collections::HashSet;
 use std::hash::Hash;
 
 #[derive(Clone)]
 pub struct CircularFilter<const N: usize, T> {
-    buffer: CircularBuffer<N, T>,
+    buffer: FixedCircularBuffer<T, N>,
     filter: HashSet<T>,
 }
 
 impl<const N: usize, T> CircularFilter<N, T> {
     pub fn new() -> Self {
         Self {
-            buffer: CircularBuffer::new(),
+            buffer: FixedCircularBuffer::new(),
             filter: HashSet::new(),
         }
     }
@@ -21,7 +21,7 @@ impl<const N: usize, T> CircularFilter<N, T> {
         T: Copy + Hash + Eq,
     {
         Self {
-            buffer: CircularBuffer::from([x]),
+            buffer: FixedCircularBuffer::from([x]),
             filter: HashSet::from([x]),
         }
     }
