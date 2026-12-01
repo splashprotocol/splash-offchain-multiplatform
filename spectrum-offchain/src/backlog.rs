@@ -864,4 +864,42 @@ mod tests {
             )
         }
     }
+
+    /// `BacklogConfig` derives Serialize and Deserialize. Its `serde_as` durations must stay
+    /// plain integer seconds across serde_with upgrades.
+    #[test]
+    fn backlog_config_json_uses_integer_seconds() {
+        let conf = BacklogConfig {
+            order_lifespan: Duration::seconds(3600),
+            order_exec_time: Duration::seconds(300),
+            retry_suspended_prob: <BoundedU8<0, 100>>::new(60).unwrap(),
+        };
+        let json = serde_json::to_string(&conf).unwrap();
+        assert_eq!(
+            json,
+            r#"{"order_lifespan":3600,"order_exec_time":300,"retry_suspended_prob":60}"#
+        );
+
+        let parsed: BacklogConfig = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed.order_lifespan, conf.order_lifespan);
+        assert_eq!(parsed.order_exec_time, conf.order_exec_time);
+        assert_eq!(parsed.retry_suspended_prob, conf.retry_suspended_prob);
+
+        let negative: BacklogConfig =
+            serde_json::from_str(r#"{"order_lifespan":-5,"order_exec_time":0,"retry_suspended_prob":0}"#)
+                .unwrap();
+        assert_eq!(negative.order_lifespan, Duration::seconds(-5));
+        assert_eq!(negative.order_exec_time, Duration::zero());
+
+        // DurationSeconds<i64> is strict: no fractions and no strings.
+        for bad in [
+            r#"{"order_lifespan":1.5,"order_exec_time":0,"retry_suspended_prob":0}"#,
+            r#"{"order_lifespan":"60","order_exec_time":0,"retry_suspended_prob":0}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<BacklogConfig>(bad).is_err(),
+                "{bad} must be rejected"
+            );
+        }
+    }
 }
